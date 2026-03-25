@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediCare — Doctor Booking</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap');
+
+  :root {
+    --primary: #4f7cff;
+    --primary-dark: #3a63e8;
+    --accent: #ff6b9d;
+    --teal: #00c9b1;
+    --bg: #f0f4ff;
+    --white: #ffffff;
+    --text: #1a1f36;
+    --muted: #6b7280;
+    --card: #ffffff;
+    --border: #e5e9f5;
+    --shadow: 0 8px 40px rgba(79,124,255,0.13);
+    --shadow-sm: 0 2px 12px rgba(79,124,255,0.09);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* ─── FLOATING BLOBS ─── */
+  .blob {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.18;
+    pointer-events: none;
+    z-index: 0;
+    animation: blobFloat 8s ease-in-out infinite alternate;
+  }
+  .blob1 { width: 500px; height: 500px; background: var(--primary); top: -120px; left: -120px; animation-delay: 0s; }
+  .blob2 { width: 400px; height: 400px; background: var(--accent); bottom: 0; right: -100px; animation-delay: 3s; }
+  .blob3 { width: 300px; height: 300px; background: var(--teal); top: 50%; left: 40%; animation-delay: 1.5s; }
+
+  @keyframes blobFloat {
+    from { transform: translate(0,0) scale(1); }
+    to   { transform: translate(30px, 30px) scale(1.1); }
+  }
+
+  /* ─── NAVBAR ─── */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 1000;
+    padding: 18px 5%;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(255,255,255,0.82);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 2px 20px rgba(79,124,255,0.07);
+    transition: all .3s;
+  }
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem; font-weight: 700; color: var(--primary);
+    text-decoration: none;
+  }
+  .logo-icon {
+    width: 38px; height: 38px; background: var(--primary);
+    border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100% { box-shadow: 0 0 0 0 rgba(79,124,255,0.4); }
+    50%      { box-shadow: 0 0 0 10px rgba(79,124,255,0); }
+  }
+  .logo-icon svg { width: 22px; height: 22px; fill: white; }
+
+  .nav-links { display: flex; gap: 34px; list-style: none; }
+  .nav-links a {
+    text-decoration: none; color: var(--muted); font-weight: 500; font-size: .95rem;
+    transition: color .2s; position: relative;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: -3px; left: 0; width: 0; height: 2px;
+    background: var(--primary); border-radius: 2px; transition: width .3s;
+  }
+  .nav-links a:hover { color: var(--primary); }
+  .nav-links a:hover::after { width: 100%; }
+
+  .btn {
+    padding: 10px 24px; border-radius: 50px; font-weight: 600;
+    font-size: .92rem; cursor: pointer; border: none;
+    transition: all .3s; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-primary { background: var(--primary); color: white; box-shadow: 0 4px 20px rgba(79,124,255,0.35); }
+  .btn-primary:hover { background: var(--primary-dark); transform: translateY(-2px); box-shadow: 0 8px 28px rgba(79,124,255,0.45); }
+  .btn-outline { background: transparent; color: var(--primary); border: 2px solid var(--primary); }
+  .btn-outline:hover { background: var(--primary); color: white; transform: translateY(-2px); }
+
+  /* ─── HERO ─── */
+  .hero {
+    min-height: 100vh;
+    display: flex; align-items: center;
+    padding: 120px 5% 80px;
+    position: relative; z-index: 1;
+  }
+  .hero-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 60px; align-items: center; max-width: 1200px; margin: 0 auto; width: 100%;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(79,124,255,0.1); color: var(--primary);
+    padding: 6px 16px; border-radius: 50px; font-size: .85rem; font-weight: 600;
+    margin-bottom: 22px;
+    animation: fadeDown .7s ease both;
+  }
+  .badge-dot { width: 8px; height: 8px; background: var(--primary); border-radius: 50%; animation: pulse 1.5s infinite; }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.4rem, 4vw, 3.6rem);
+    line-height: 1.18; font-weight: 700; color: var(--text);
+    margin-bottom: 22px;
+    animation: fadeDown .7s .1s ease both;
+  }
+  .hero h1 span { color: var(--primary); }
+
+  .hero p {
+    font-size: 1.08rem; color: var(--muted); line-height: 1.8;
+    margin-bottom: 36px; max-width: 480px;
+    animation: fadeDown .7s .2s ease both;
+  }
+  .hero-btns { display: flex; gap: 14px; flex-wrap: wrap; animation: fadeDown .7s .3s ease both; }
+
+  .hero-stats {
+    display: flex; gap: 32px; margin-top: 48px;
+    animation: fadeDown .7s .4s ease both;
+  }
+  .stat { text-align: center; }
+  .stat-num { font-size: 1.7rem; font-weight: 800; color: var(--primary); }
+  .stat-label { font-size: .82rem; color: var(--muted); font-weight: 500; }
+
+  /* Hero visual */
+  .hero-visual {
+    position: relative;
+    animation: fadeLeft .8s .2s ease both;
+  }
+  .hero-card-main {
+    background: white;
+    border-radius: 28px;
+    padding: 30px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-card-main::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, var(--primary), var(--accent), var(--teal));
+  }
+  .doctor-preview {
+    display: flex; align-items: center; gap: 16px; margin-bottom: 20px;
+  }
+  .doctor-avatar {
+    width: 64px; height: 64px; border-radius: 18px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.8rem; flex-shrink: 0;
+    border: 3px solid var(--border);
+  }
+  .doctor-info h4 { font-weight: 700; font-size: 1.05rem; }
+  .doctor-info p { color: var(--muted); font-size: .88rem; }
+  .doctor-info .rating { color: #fbbf24; font-size: .85rem; font-weight: 600; margin-top: 2px; }
+
+  .mini-calendar {
+    background: var(--bg);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .cal-header span { font-weight: 700; font-size: .9rem; }
+  .cal-days { display: grid; grid-template-columns: repeat(7,1fr); gap: 4px; text-align: center; }
+  .cal-day { padding: 6px 4px; font-size: .78rem; border-radius: 8px; cursor: pointer; transition: all .2s; }
+  .cal-day.head { color: var(--muted); font-weight: 600; cursor: default; }
+  .cal-day:not(.head):hover { background: rgba(79,124,255,0.1); color: var(--primary); }
+  .cal-day.active { background: var(--primary); color: white; font-weight: 700; }
+  .cal-day.today { border: 2px solid var(--primary); color: var(--primary); font-weight: 700; }
+
+  .time-slots { display: flex; gap: 8px; flex-wrap: wrap; }
+  .time-slot {
+    padding: 7px 14px; border-radius: 50px; font-size: .82rem; font-weight: 600;
+    border: 2px solid var(--border); cursor: pointer; transition: all .2s; color: var(--muted);
+  }
+  .time-slot:hover, .time-slot.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+  /* Floating mini cards */
+  .float-card {
+    position: absolute;
+    background: white;
+    border-radius: 18px;
+    padding: 14px 18px;
+    box-shadow: var(--shadow);
+    display: flex; align-items: center; gap: 10px;
+    animation: floatUp 3s ease-in-out infinite;
+    z-index: 10;
+  }
+  .float-card1 { top: -28px; right: -20px; animation-delay: 0s; }
+  .float-card2 { bottom: -20px; left: -28px; animation-delay: 1.5s; }
+  @keyframes floatUp {
+    0%,100% { transform: translateY(0); }
+    50%      { transform: translateY(-10px); }
+  }
+  .fc-icon { font-size: 1.5rem; }
+  .fc-text { font-size: .8rem; }
+  .fc-text strong { display: block; font-weight: 700; font-size: .88rem; }
+  .fc-text span { color: var(--muted); }
+
+  /* ─── SECTION SHARED ─── */
+  section { padding: 90px 5%; position: relative; z-index: 1; }
+  .section-header { text-align: center; margin-bottom: 56px; }
+  .section-tag {
+    display: inline-block; background: rgba(79,124,255,0.1); color: var(--primary);
+    padding: 5px 16px; border-radius: 50px; font-size: .82rem; font-weight: 600;
+    margin-bottom: 14px; letter-spacing: .05em; text-transform: uppercase;
+  }
+  .section-header h2 {
+    font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 3vw, 2.6rem);
+    font-weight: 700; color: var(--text); margin-bottom: 14px;
+  }
+  .section-header p { color: var(--muted); font-size: 1rem; max-width: 520px; margin: 0 auto; line-height: 1.7; }
+
+  /* ─── SPECIALTIES ─── */
+  .specialties-bg { background: white; }
+  .spec-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 18px; max-width: 1100px; margin: 0 auto;
+  }
+  .spec-card {
+    background: var(--bg);
+    border-radius: 20px; padding: 26px 16px;
+    text-align: center; cursor: pointer;
+    transition: all .35s cubic-bezier(.34,1.56,.64,1);
+    border: 2px solid transparent;
+    position: relative; overflow: hidden;
+  }
+  .spec-card::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    opacity: 0; transition: opacity .3s; border-radius: inherit;
+  }
+  .spec-card:hover { transform: translateY(-8px) scale(1.04); border-color: var(--primary); box-shadow: var(--shadow); }
+  .spec-card:hover::after { opacity: 0.07; }
+  .spec-card:hover .spec-icon { transform: scale(1.18) rotate(-5deg); }
+  .spec-card.active { background: var(--primary); border-color: var(--primary); }
+  .spec-card.active .spec-name, .spec-card.active .spec-count { color: white; }
+  .spec-icon { font-size: 2.2rem; margin-bottom: 10px; transition: transform .3s; display: block; }
+  .spec-name { font-weight: 700; font-size: .9rem; display: block; margin-bottom: 3px; }
+  .spec-count { font-size: .78rem; color: var(--muted); }
+
+  /* ─── DOCTORS ─── */
+  .doctors-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px; max-width: 1200px; margin: 0 auto;
+  }
+  .doctor-card {
+    background: white; border-radius: 24px;
+    padding: 28px; box-shadow: var(--shadow-sm);
+    transition: all .35s cubic-bezier(.34,1.56,.64,1);
+    border: 2px solid transparent; position: relative; overflow: hidden;
+    cursor: pointer;
+  }
+  .doctor-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--primary), var(--teal));
+    transform: scaleX(0); transform-origin: left; transition: transform .4s;
+  }
+  .doctor-card:hover { transform: translateY(-10px); box-shadow: var(--shadow); border-color: rgba(79,124,255,.2); }
+  .doctor-card:hover::before { transform: scaleX(1); }
+
+  .doc-avatar {
+    width: 78px; height: 78px; border-radius: 22px;
+    font-size: 2.4rem; display: flex; align-items: center; justify-content: center;
+    margin-bottom: 16px; position: relative; border: 3px solid var(--border);
+    background: var(--bg);
+  }
+  .doc-badge {
+    position: absolute; bottom: -4px; right: -4px;
+    width: 22px; height: 22px; border-radius: 50%; border: 2px solid white;
+    background: #22c55e; display: flex; align-items: center; justify-content: center;
+  }
+  .doc-badge::after { content: ''; width: 8px; height: 8px; background: white; border-radius: 50%; }
+
+  .doc-name { font-weight: 700; font-size: 1.08rem; margin-bottom: 3px; }
+  .doc-spec { color: var(--primary); font-size: .88rem; font-weight: 600; margin-bottom: 10px; }
+  .doc-meta { display: flex; gap: 14px; color: var(--muted); font-size: .83rem; margin-bottom: 16px; }
+  .doc-meta span { display: flex; align-items: center; gap: 4px; }
+  .doc-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px; }
+  .tag { padding: 3px 10px; border-radius: 50px; background: var(--bg); font-size: .76rem; font-weight: 600; color: var(--muted); }
+  .doc-footer { display: flex; align-items: center; justify-content: space-between; }
+  .doc-price { font-weight: 800; font-size: 1.15rem; color: var(--text); }
+  .doc-price span { font-size: .8rem; font-weight: 500; color: var(--muted); }
+  .btn-book {
+    padding: 9px 20px; background: var(--primary); color: white;
+    border-radius: 50px; font-size: .85rem; font-weight: 600;
+    cursor: pointer; border: none; transition: all .3s;
+  }
+  .btn-book:hover { background: var(--primary-dark); transform: scale(1.05); }
+
+  /* Availability chip */
+  .avail-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 50px; font-size: .76rem; font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .avail-chip.available { background: rgba(34,197,94,.12); color: #16a34a; }
+  .avail-chip.busy { background: rgba(239,68,68,.1); color: #dc2626; }
+  .avail-dot { width: 7px; height: 7px; border-radius: 50%; animation: pulse 1.5s infinite; }
+  .available .avail-dot { background: #22c55e; }
+  .busy .avail-dot { background: #ef4444; }
+
+  /* ─── SEARCH BAR ─── */
+  .search-wrapper {
+    max-width: 700px; margin: 0 auto 48px;
+    display: flex; gap: 0;
+    background: white; border-radius: 60px;
+    box-shadow: var(--shadow); padding: 8px 8px 8px 24px;
+    border: 2px solid transparent; transition: border-color .3s;
+  }
+  .search-wrapper:focus-within { border-color: var(--primary); }
+  .search-wrapper input {
+    flex: 1; border: none; outline: none; font-size: 1rem; font-family: inherit; color: var(--text); background: transparent;
+  }
+  .search-wrapper input::placeholder { color: var(--muted); }
+  .search-btn { padding: 10px 26px; background: var(--primary); color: white; border: none; border-radius: 50px; font-weight: 700; cursor: pointer; font-size: .95rem; transition: all .3s; }
+  .search-btn:hover { background: var(--primary-dark); }
+
+  /* ─── HOW IT WORKS ─── */
+  .how-bg { background: linear-gradient(135deg, #f0f4ff 0%, #faf0ff 100%); }
+  .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 28px; max-width: 1000px; margin: 0 auto; }
+  .step-card {
+    background: white; border-radius: 24px; padding: 34px 26px;
+    text-align: center; box-shadow: var(--shadow-sm);
+    transition: transform .35s cubic-bezier(.34,1.56,.64,1);
+    position: relative;
+  }
+  .step-card:hover { transform: translateY(-8px); }
+  .step-num {
+    position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--primary); color: white;
+    font-size: .82rem; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 12px rgba(79,124,255,0.4);
+  }
+  .step-icon { font-size: 2.8rem; margin: 10px 0 16px; }
+  .step-card h3 { font-weight: 700; font-size: 1rem; margin-bottom: 8px; }
+  .step-card p { font-size: .88rem; color: var(--muted); line-height: 1.6; }
+
+  /* Connector line */
+  .steps-grid .step-card:not(:last-child)::after {
+    content: '→'; position: absolute; right: -20px; top: 50%; transform: translateY(-50%);
+    color: var(--primary); font-size: 1.3rem; font-weight: 700;
+  }
+
+  /* ─── TESTIMONIALS ─── */
+  .reviews-bg { background: white; }
+  .reviews-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; max-width: 1100px; margin: 0 auto; }
+  .review-card {
+    background: var(--bg); border-radius: 22px; padding: 28px;
+    transition: all .3s; border: 2px solid transparent;
+  }
+  .review-card:hover { transform: translateY(-6px); box-shadow: var(--shadow); border-color: rgba(79,124,255,.15); }
+  .review-stars { color: #fbbf24; font-size: 1rem; margin-bottom: 14px; }
+  .review-text { font-size: .95rem; line-height: 1.7; color: var(--text); margin-bottom: 18px; }
+  .reviewer { display: flex; align-items: center; gap: 12px; }
+  .reviewer-avatar { width: 44px; height: 44px; border-radius: 50%; background: white; font-size: 1.3rem; display: flex; align-items: center; justify-content: center; border: 2px solid var(--border); }
+  .reviewer-name { font-weight: 700; font-size: .9rem; }
+  .reviewer-info { font-size: .8rem; color: var(--muted); }
+
+  /* ─── BOOKING MODAL ─── */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(26,31,54,.55);
+    backdrop-filter: blur(6px);
+    z-index: 9000; display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity .3s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: white; border-radius: 32px;
+    width: 92%; max-width: 540px; max-height: 90vh;
+    overflow-y: auto; padding: 40px 38px;
+    transform: translateY(40px) scale(.95);
+    transition: all .35s cubic-bezier(.34,1.56,.64,1);
+    box-shadow: 0 30px 80px rgba(26,31,54,.25);
+    position: relative;
+  }
+  .modal-overlay.open .modal { transform: translateY(0) scale(1); }
+  .modal-close {
+    position: absolute; top: 18px; right: 18px;
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--bg); border: none; cursor: pointer;
+    font-size: 1.1rem; display: flex; align-items: center; justify-content: center;
+    transition: all .2s;
+  }
+  .modal-close:hover { background: var(--primary); color: white; }
+
+  .modal h3 { font-family: 'Playfair Display',serif; font-size: 1.5rem; margin-bottom: 6px; }
+  .modal .modal-sub { color: var(--muted); font-size: .9rem; margin-bottom: 28px; }
+  .modal-doctor { display: flex; align-items: center; gap: 16px; padding: 16px; background: var(--bg); border-radius: 16px; margin-bottom: 24px; }
+  .modal-doctor .avatar { font-size: 2.2rem; }
+  .modal-doctor h4 { font-weight: 700; }
+  .modal-doctor p { color: var(--primary); font-size: .88rem; font-weight: 600; }
+
+  .form-label { font-size: .85rem; font-weight: 600; color: var(--text); margin-bottom: 8px; display: block; }
+  .form-group { margin-bottom: 20px; }
+  .form-input {
+    width: 100%; padding: 13px 16px; border-radius: 14px;
+    border: 2px solid var(--border); font-family: inherit; font-size: .95rem;
+    color: var(--text); outline: none; transition: border-color .3s;
+    background: white;
+  }
+  .form-input:focus { border-color: var(--primary); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  .modal-slots { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .modal-slot {
+    padding: 8px 16px; border-radius: 50px; font-size: .85rem; font-weight: 600;
+    border: 2px solid var(--border); cursor: pointer; transition: all .25s; color: var(--muted);
+  }
+  .modal-slot:hover, .modal-slot.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+  .modal-dates { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 4px; }
+  .modal-date {
+    padding: 10px 16px; border-radius: 14px; border: 2px solid var(--border);
+    cursor: pointer; text-align: center; min-width: 68px; transition: all .25s; flex-shrink: 0;
+  }
+  .modal-date .date-day { font-size: .76rem; color: var(--muted); font-weight: 600; }
+  .modal-date .date-num { font-size: 1.2rem; font-weight: 800; }
+  .modal-date:hover, .modal-date.active { background: var(--primary); border-color: var(--primary); color: white; }
+  .modal-date:hover .date-day, .modal-date.active .date-day { color: rgba(255,255,255,.8); }
+
+  .btn-full { width: 100%; padding: 15px; font-size: 1rem; border-radius: 16px; border: none; cursor: pointer; font-family: inherit; font-weight: 700; }
+
+  /* ─── SUCCESS SCREEN ─── */
+  .success-screen {
+    text-align: center; padding: 20px 0;
+    animation: zoomIn .5s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes zoomIn { from { transform: scale(.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .success-icon { font-size: 4rem; margin-bottom: 16px; }
+  .success-screen h3 { font-family: 'Playfair Display',serif; font-size: 1.6rem; margin-bottom: 8px; color: #22c55e; }
+  .success-screen p { color: var(--muted); line-height: 1.7; margin-bottom: 24px; }
+  .booking-ref { background: var(--bg); border-radius: 14px; padding: 14px; font-weight: 700; font-size: .9rem; color: var(--primary); margin-bottom: 24px; }
+
+  /* ─── CTA BANNER ─── */
+  .cta-section {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 60%, #6b3fa0 100%);
+    border-radius: 32px; margin: 0 5% 80px;
+    padding: 70px 60px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 40px; flex-wrap: wrap;
+    position: relative; overflow: hidden; z-index: 1;
+  }
+  .cta-section::before {
+    content: ''; position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='20'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .cta-text h2 { font-family: 'Playfair Display',serif; font-size: 2rem; color: white; margin-bottom: 10px; }
+  .cta-text p { color: rgba(255,255,255,.8); font-size: 1rem; }
+  .cta-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn-white { background: white; color: var(--primary); }
+  .btn-white:hover { background: var(--bg); }
+  .btn-ghost { background: rgba(255,255,255,.15); color: white; border: 2px solid rgba(255,255,255,.4); }
+  .btn-ghost:hover { background: rgba(255,255,255,.25); }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: var(--text); color: rgba(255,255,255,.75);
+    padding: 60px 5% 30px;
+  }
+  .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px; max-width: 1200px; margin: 0 auto 48px; }
+  .footer-logo { font-family: 'Playfair Display',serif; font-size: 1.5rem; color: white; font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .footer-logo .logo-icon { background: var(--primary); }
+  footer p { font-size: .9rem; line-height: 1.7; max-width: 280px; }
+  .footer-col h4 { color: white; font-weight: 700; margin-bottom: 16px; font-size: .95rem; }
+  .footer-col a { display: block; color: rgba(255,255,255,.65); font-size: .88rem; text-decoration: none; margin-bottom: 8px; transition: color .2s; }
+  .footer-col a:hover { color: white; }
+  .footer-bottom { border-top: 1px solid rgba(255,255,255,.1); padding-top: 24px; text-align: center; font-size: .85rem; max-width: 1200px; margin: 0 auto; }
+
+  /* ─── TOAST ─── */
+  .toast {
+    position: fixed; bottom: 28px; right: 28px;
+    background: var(--text); color: white;
+    padding: 14px 22px; border-radius: 16px;
+    font-weight: 600; font-size: .9rem;
+    transform: translateY(80px); opacity: 0;
+    transition: all .4s cubic-bezier(.34,1.56,.64,1);
+    z-index: 9999; display: flex; align-items: center; gap: 10px;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast-icon { font-size: 1.2rem; }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeLeft {
+    from { opacity: 0; transform: translateX(40px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  .reveal {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity .7s ease, transform .7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ─── RESPONSIVE ─── */
+  @media(max-width: 900px) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .hero-visual { display: none; }
+    .steps-grid .step-card::after { display: none; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .cta-section { padding: 48px 32px; }
+  }
+  @media(max-width: 600px) {
+    .nav-links { display: none; }
+    .footer-grid { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+    .modal { padding: 28px 22px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Background Blobs -->
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+<div class="blob blob3"></div>
+
+<!-- ═══ NAVBAR ═══ -->
+<nav>
+  <a href="#" class="logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+    </div>
+    MediCare
+  </a>
+  <ul class="nav-links">
+    <li><a href="#specialties">Specialties</a></li>
+    <li><a href="#doctors">Doctors</a></li>
+    <li><a href="#how">How it Works</a></li>
+    <li><a href="#reviews">Reviews</a></li>
+  </ul>
+  <div style="display:flex;gap:10px;">
+    <button class="btn btn-outline">Sign in</button>
+    <button class="btn btn-primary" onclick="showToast('🎉 Welcome! Browse our doctors below.')">Get Started</button>
+  </div>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<section class="hero">
+  <div class="hero-grid">
+    <div class="hero-content">
+      <div class="hero-badge"><span class="badge-dot"></span> Trusted by 50,000+ patients</div>
+      <h1>Find & Book the <span>Best Doctors</span> Near You</h1>
+      <p>Connect with top-rated specialists instantly. Book appointments online, get reminders, and take control of your health journey — all in one place.</p>
+      <div class="hero-btns">
+        <a href="#doctors" class="btn btn-primary">Book Appointment →</a>
+        <a href="#how" class="btn btn-outline">How it works</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><div class="stat-num">2.4K+</div><div class="stat-label">Verified Doctors</div></div>
+        <div class="stat"><div class="stat-num">98%</div><div class="stat-label">Satisfaction Rate</div></div>
+        <div class="stat"><div class="stat-num">40+</div><div class="stat-label">Specialties</div></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="float-card float-card1">
+        <div class="fc-icon">🗓️</div>
+        <div class="fc-text"><strong>Today's Slots</strong><span>12 available</span></div>
+      </div>
+      <div class="hero-card-main">
+        <div class="doctor-preview">
+          <div class="doctor-avatar">👨‍⚕️</div>
+          <div class="doctor-info">
+            <h4>Dr. James Wilson</h4>
+            <p>Cardiologist · 14 yrs exp</p>
+            <div class="rating">★★★★★ 4.9 (312 reviews)</div>
+          </div>
+        </div>
+        <div class="mini-calendar">
+          <div class="cal-header">
+            <span>March 2026</span>
+            <span style="color:var(--primary);cursor:pointer;">›</span>
+          </div>
+          <div class="cal-days" id="miniCal"></div>
+        </div>
+        <div style="font-size:.85rem;font-weight:600;margin-bottom:10px;">Available Times</div>
+        <div class="time-slots">
+          <div class="time-slot" onclick="toggleSlot(this)">9:00 AM</div>
+          <div class="time-slot active" onclick="toggleSlot(this)">10:30 AM</div>
+          <div class="time-slot" onclick="toggleSlot(this)">2:00 PM</div>
+          <div class="time-slot" onclick="toggleSlot(this)">4:30 PM</div>
+        </div>
+      </div>
+      <div class="float-card float-card2">
+        <div class="fc-icon">✅</div>
+        <div class="fc-text"><strong>Booking Confirmed!</strong><span>Sarah M. · 10:30 AM</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ SPECIALTIES ═══ -->
+<section id="specialties" class="specialties-bg">
+  <div class="section-header reveal">
+    <div class="section-tag">Browse by Specialty</div>
+    <h2>What do you need help with?</h2>
+    <p>From routine check-ups to complex procedures, find the right specialist for your needs.</p>
+  </div>
+  <div class="spec-grid" id="specGrid">
+    <!-- filled by JS -->
+  </div>
+</section>
+
+<!-- ═══ DOCTORS ═══ -->
+<section id="doctors">
+  <div class="section-header reveal">
+    <div class="section-tag">Our Doctors</div>
+    <h2>Meet Our Top Specialists</h2>
+    <p>Highly qualified, experienced, and compassionate doctors ready to help you.</p>
+  </div>
+  <div class="search-wrapper reveal">
+    <input type="text" id="searchInput" placeholder="Search doctors by name, specialty..." oninput="filterDoctors()">
+    <button class="search-btn" onclick="filterDoctors()">Search</button>
+  </div>
+  <div class="doctors-grid" id="doctorsGrid">
+    <!-- filled by JS -->
+  </div>
+</section>
+
+<!-- ═══ HOW IT WORKS ═══ -->
+<section id="how" class="how-bg">
+  <div class="section-header reveal">
+    <div class="section-tag">Simple Process</div>
+    <h2>Book in 3 Easy Steps</h2>
+    <p>No phone calls, no waiting rooms. Book your appointment in minutes.</p>
+  </div>
+  <div class="steps-grid reveal">
+    <div class="step-card">
+      <div class="step-num">1</div>
+      <div class="step-icon">🔍</div>
+      <h3>Find Your Doctor</h3>
+      <p>Browse by specialty, location, or rating. Filter to find the perfect match.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">2</div>
+      <div class="step-icon">📅</div>
+      <h3>Pick a Time Slot</h3>
+      <p>Choose a date and time that works for you from real-time availability.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">3</div>
+      <div class="step-icon">✅</div>
+      <h3>Confirm & Get Care</h3>
+      <p>Receive instant confirmation with reminders and doctor details.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">4</div>
+      <div class="step-icon">💬</div>
+      <h3>Post-Visit Follow-up</h3>
+      <p>Leave a review, get prescription reminders, and book follow-ups easily.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ TESTIMONIALS ═══ -->
+<section id="reviews" class="reviews-bg">
+  <div class="section-header reveal">
+    <div class="section-tag">Patient Reviews</div>
+    <h2>What Our Patients Say</h2>
+  </div>
+  <div class="reviews-grid reveal" id="reviewsGrid">
+    <!-- filled by JS -->
+  </div>
+</section>
+
+<!-- ═══ CTA BANNER ═══ -->
+<div class="cta-section reveal">
+  <div class="cta-text">
+    <h2>Ready to Take Care of Your Health? 💙</h2>
+    <p>Join thousands of patients who trust MediCare for their healthcare needs.</p>
+  </div>
+  <div class="cta-btns">
+    <button class="btn btn-white" onclick="showToast('👋 Let\'s get you signed up!')">Sign Up Free</button>
+    <button class="btn btn-ghost">Learn More</button>
+  </div>
+</div>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-logo">
+        <div class="logo-icon"><svg viewBox="0 0 24 24" style="width:18px;fill:white"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/></svg></div>
+        MediCare
+      </div>
+      <p>Your trusted platform for finding and booking appointments with top healthcare professionals.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Services</h4>
+      <a href="#">Book Appointment</a>
+      <a href="#">Video Consultation</a>
+      <a href="#">Lab Tests</a>
+      <a href="#">Health Records</a>
+    </div>
+    <div class="footer-col">
+      <h4>Specialties</h4>
+      <a href="#">Cardiology</a>
+      <a href="#">Neurology</a>
+      <a href="#">Dermatology</a>
+      <a href="#">Pediatrics</a>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <a href="#">About Us</a>
+      <a href="#">Careers</a>
+      <a href="#">Privacy Policy</a>
+      <a href="#">Contact</a>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2026 MediCare. All rights reserved. Made with ❤️ for better healthcare.</div>
+</footer>
+
+<!-- ═══ BOOKING MODAL ═══ -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<!-- ═══ TOAST ═══ -->
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toastIcon">✅</span>
+  <span id="toastMsg">Done!</span>
+</div>
+
+<script>
+// ── DATA ──
+const specialties = [
+  { icon:'🫀', name:'Cardiology', count:'48 doctors' },
+  { icon:'🧠', name:'Neurology', count:'32 doctors' },
+  { icon:'🦴', name:'Orthopedics', count:'29 doctors' },
+  { icon:'👶', name:'Pediatrics', count:'55 doctors' },
+  { icon:'🌿', name:'Dermatology', count:'41 doctors' },
+  { icon:'👁️', name:'Ophthalmology', count:'26 doctors' },
+  { icon:'🦷', name:'Dentistry', count:'63 doctors' },
+  { icon:'🧘', name:'Psychiatry', count:'38 doctors' },
+  { icon:'🩺', name:'General Medicine', count:'72 doctors' },
+  { icon:'🤰', name:'Gynecology', count:'44 doctors' },
+  { icon:'👂', name:'ENT', count:'22 doctors' },
+  { icon:'💊', name:'Oncology', count:'18 doctors' },
+];
+
+const doctors = [
+  { id:1, avatar:'👨‍⚕️', name:'Dr. James Wilson', spec:'Cardiologist', exp:'14 yrs', rating:'4.9', reviews:312, price:'$120', tags:['Heart Disease','ECG','Surgery'], available:true, slots:['9:00 AM','11:00 AM','3:00 PM'] },
+  { id:2, avatar:'👩‍⚕️', name:'Dr. Sarah Chen', spec:'Neurologist', exp:'11 yrs', rating:'4.8', reviews:224, price:'$140', tags:['Migraines','EEG','MS'], available:true, slots:['10:00 AM','1:00 PM','4:00 PM'] },
+  { id:3, avatar:'🧑‍⚕️', name:'Dr. Marcus Green', spec:'Orthopedic Surgeon', exp:'18 yrs', rating:'4.9', reviews:408, price:'$160', tags:['Joints','Sports','Spine'], available:false, slots:['9:30 AM','2:30 PM'] },
+  { id:4, avatar:'👩‍⚕️', name:'Dr. Layla Hassan', spec:'Pediatrician', exp:'9 yrs', rating:'4.7', reviews:187, price:'$90', tags:['Child Health','Vaccines','Growth'], available:true, slots:['8:00 AM','10:00 AM','12:00 PM','3:00 PM'] },
+  { id:5, avatar:'👨‍⚕️', name:'Dr. Ethan Parker', spec:'Dermatologist', exp:'12 yrs', rating:'4.8', reviews:295, price:'$110', tags:['Acne','Eczema','Laser'], available:true, slots:['11:00 AM','2:00 PM','5:00 PM'] },
+  { id:6, avatar:'👩‍⚕️', name:'Dr. Nora Reyes', spec:'Psychiatrist', exp:'15 yrs', rating:'4.9', reviews:341, price:'$150', tags:['Anxiety','Depression','CBT'], available:true, slots:['9:00 AM','11:30 AM','4:30 PM'] },
+  { id:7, avatar:'🧑‍⚕️', name:'Dr. Ahmed Farouk', spec:'Ophthalmologist', exp:'10 yrs', rating:'4.7', reviews:156, price:'$100', tags:['LASIK','Glaucoma','Retina'], available:false, slots:['10:30 AM','3:30 PM'] },
+  { id:8, avatar:'👨‍⚕️', name:'Dr. Leo Tanaka', spec:'General Practitioner', exp:'8 yrs', rating:'4.6', reviews:203, price:'$75', tags:['Check-ups','Flu','Referrals'], available:true, slots:['8:30 AM','10:00 AM','12:30 PM','2:00 PM'] },
+];
+
+const reviews = [
+  { stars:5, text:'Booking was incredibly easy and the doctor was fantastic. I love that I got reminders before my appointment. Will definitely use MediCare again!', name:'Emily R.', info:'Cardiology patient', avatar:'👩' },
+  { stars:5, text:'Found a great neurologist within minutes. The appointment went smoothly and I felt genuinely cared for. Highly recommend this platform.', name:'Michael T.', info:'Neurology patient', avatar:'👨' },
+  { stars:5, text:'The interface is so clean and intuitive. I booked in under 2 minutes. Dr. Hassan was amazing with my son. Thank you MediCare!', name:'Fatima K.', info:'Pediatrics patient', avatar:'👩' },
+  { stars:4, text:'Really impressed by the variety of specialists available. Appointment confirmation was instant and the reminders were very helpful.', name:'Carlos M.', info:'Dermatology patient', avatar:'👨' },
+  { stars:5, text:'After struggling to find a good psychiatrist for months, MediCare helped me find Dr. Reyes in minutes. Life-changing experience!', name:'Aisha L.', info:'Psychiatry patient', avatar:'👩' },
+  { stars:5, text:'Professional, fast, and reliable. The doctor was on time and incredibly thorough. This is the future of healthcare booking.', name:'David S.', info:'General Medicine patient', avatar:'👨' },
+];
+
+// ── RENDER SPECIALTIES ──
+function renderSpecialties() {
+  const grid = document.getElementById('specGrid');
+  grid.innerHTML = specialties.map((s, i) => `
+    <div class="spec-card reveal" style="transition-delay:${i * 0.05}s" onclick="filterBySpec('${s.name}')">
+      <span class="spec-icon">${s.icon}</span>
+      <span class="spec-name">${s.name}</span>
+      <span class="spec-count">${s.count}</span>
+    </div>
+  `).join('');
+  observeReveal();
+}
+
+function filterBySpec(name) {
+  document.querySelectorAll('.spec-card').forEach(c => c.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.querySelector('#doctors').scrollIntoView({ behavior: 'smooth' });
+  setTimeout(() => filterDoctors(name), 400);
+}
+
+// ── RENDER DOCTORS ──
+function renderDoctors(list) {
+  const grid = document.getElementById('doctorsGrid');
+  if (!list.length) { grid.innerHTML = '<p style="text-align:center;color:var(--muted);grid-column:1/-1;padding:40px">No doctors found. Try a different search.</p>'; return; }
+  grid.innerHTML = list.map((d, i) => `
+    <div class="doctor-card reveal" style="transition-delay:${i * 0.07}s">
+      <div class="doc-avatar">${d.avatar}<div class="doc-badge"></div></div>
+      <div class="avail-chip ${d.available ? 'available':'busy'}">
+        <div class="avail-dot"></div>
+        ${d.available ? 'Available Today' : 'Next: Tomorrow'}
+      </div>
+      <div class="doc-name">${d.name}</div>
+      <div class="doc-spec">${d.spec}</div>
+      <div class="doc-meta">
+        <span>🩺 ${d.exp} exp</span>
+        <span>⭐ ${d.rating} (${d.reviews})</span>
+      </div>
+      <div class="doc-tags">${d.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+      <div class="doc-footer">
+        <div class="doc-price">${d.price} <span>/ visit</span></div>
+        <button class="btn-book" onclick="openBooking(${d.id})">Book Now</button>
+      </div>
+    </div>
+  `).join('');
+  observeReveal();
+}
+
+function filterDoctors(spec = null) {
+  const q = (document.getElementById('searchInput').value || '').toLowerCase();
+  let list = doctors;
+  if (spec) list = list.filter(d => d.spec.toLowerCase().includes(spec.toLowerCase()) || d.tags.some(t => t.toLowerCase().includes(spec.toLowerCase())));
+  if (q) list = list.filter(d => d.name.toLowerCase().includes(q) || d.spec.toLowerCase().includes(q) || d.tags.some(t => t.toLowerCase().includes(q)));
+  renderDoctors(list);
+}
+
+// ── RENDER REVIEWS ──
+function renderReviews() {
+  document.getElementById('reviewsGrid').innerHTML = reviews.map((r, i) => `
+    <div class="review-card reveal" style="transition-delay:${i * 0.08}s">
+      <div class="review-stars">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</div>
+      <div class="review-text">"${r.text}"</div>
+      <div class="reviewer">
+        <div class="reviewer-avatar">${r.avatar}</div>
+        <div><div class="reviewer-name">${r.name}</div><div class="reviewer-info">${r.info}</div></div>
+      </div>
+    </div>
+  `).join('');
+  observeReveal();
+}
+
+// ── MINI CALENDAR ──
+function buildMiniCal() {
+  const days = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+  const today = new Date();
+  const first = new Date(today.getFullYear(), today.getMonth(), 1).getDay();
+  const totalDays = new Date(today.getFullYear(), today.getMonth()+1, 0).getDate();
+  let html = days.map(d => `<div class="cal-day head">${d}</div>`).join('');
+  for (let i = 0; i < first; i++) html += `<div class="cal-day"></div>`;
+  for (let d = 1; d <= totalDays; d++) {
+    const isToday = d === today.getDate();
+    const isActive = d === today.getDate() + 2;
+    html += `<div class="cal-day ${isToday?'today':''} ${isActive?'active':''}" onclick="pickDay(this, ${d})">${d}</div>`;
+  }
+  document.getElementById('miniCal').innerHTML = html;
+}
+
+function pickDay(el, d) {
+  document.querySelectorAll('#miniCal .cal-day').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function toggleSlot(el) {
+  document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ── BOOKING MODAL ──
+let selectedDate = null, selectedSlot = null;
+
+function openBooking(id) {
+  const doc = doctors.find(d => d.id === id);
+  const today = new Date();
+  const dates = Array.from({length: 7}, (_, i) => {
+    const dt = new Date(today); dt.setDate(today.getDate() + i);
+    return { day: dt.toLocaleDateString('en',{weekday:'short'}), num: dt.getDate() };
+  });
+
+  document.getElementById('modalContent').innerHTML = `
+    <h3>Book Appointment</h3>
+    <p class="modal-sub">Complete the form below to confirm your booking.</p>
+    <div class="modal-doctor">
+      <div class="avatar" style="font-size:2rem">${doc.avatar}</div>
+      <div>
+        <h4>${doc.name}</h4>
+        <p>${doc.spec} · ${doc.exp} experience · ⭐ ${doc.rating}</p>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Select Date</label>
+      <div class="modal-dates">
+        ${dates.map((dt, i) => `
+          <div class="modal-date ${i===0?'active':''}" onclick="selectDate(this, '${dt.day} ${dt.num}')">
+            <div class="date-day">${dt.day}</div>
+            <div class="date-num">${dt.num}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Select Time</label>
+      <div class="modal-slots">
+        ${doc.slots.map((s, i) => `
+          <div class="modal-slot ${i===0?'active':''}" onclick="selectSlot(this, '${s}')">${s}</div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">First Name</label>
+        <input type="text" class="form-input" id="fName" placeholder="John">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Last Name</label>
+        <input type="text" class="form-input" id="lName" placeholder="Smith">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email Address</label>
+      <input type="email" class="form-input" id="email" placeholder="john@example.com">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Phone Number</label>
+      <input type="tel" class="form-input" id="phone" placeholder="+1 (555) 000-0000">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Reason for Visit</label>
+      <input type="text" class="form-input" id="reason" placeholder="e.g. Annual check-up, chest pain...">
+    </div>
+    <button class="btn btn-primary btn-full" onclick="confirmBooking(${doc.id})">Confirm Booking →</button>
+  `;
+
+  selectedDate = `${dates[0].day} ${dates[0].num}`;
+  selectedSlot = doc.slots[0];
+
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function selectDate(el, val) {
+  document.querySelectorAll('.modal-date').forEach(d => d.classList.remove('active'));
+  el.classList.add('active'); selectedDate = val;
+}
+function selectSlot(el, val) {
+  document.querySelectorAll('.modal-slot').forEach(s => s.classList.remove('active'));
+  el.classList.add('active'); selectedSlot = val;
+}
+
+function confirmBooking(id) {
+  const fn = document.getElementById('fName').value.trim();
+  const ln = document.getElementById('lName').value.trim();
+  const em = document.getElementById('email').value.trim();
+  if (!fn || !ln || !em) { showToast('⚠️ Please fill in your name and email.'); return; }
+
+  const doc = doctors.find(d => d.id === id);
+  const ref = 'MC-' + Math.random().toString(36).substr(2,8).toUpperCase();
+
+  document.getElementById('modalContent').innerHTML = `
+    <div class="success-screen">
+      <div class="success-icon">🎉</div>
+      <h3>Booking Confirmed!</h3>
+      <p>Your appointment with <strong>${doc.name}</strong> has been successfully booked for <strong>${selectedDate}</strong> at <strong>${selectedSlot}</strong>.</p>
+      <div class="booking-ref">Reference ID: ${ref}</div>
+      <p style="font-size:.88rem;color:var(--muted);margin-bottom:24px">A confirmation has been sent to <strong>${em}</strong>. Please arrive 10 minutes early.</p>
+      <button class="btn btn-primary btn-full" onclick="closeModal()">Done ✓</button>
+    </div>
+  `;
+  showToast('✅ Appointment booked successfully!');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function closeModalOutside(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+}
+
+// ── TOAST ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3400);
+}
+
+// ── SCROLL REVEAL ──
+function observeReveal() {
+  const els = document.querySelectorAll('.reveal:not(.visible)');
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+  }, { threshold: 0.1 });
+  els.forEach(el => io.observe(el));
+}
+
+// ── INIT ──
+renderSpecialties();
+renderDoctors(doctors);
+renderReviews();
+buildMiniCal();
+observeReveal();
+</script>
+</body>
+</html>
